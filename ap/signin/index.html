@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Sign-In</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <style>
+    /* ===================== Fonts (Amazon Ember, as served on amazon.in) ===================== */
+    @font-face {
+      font-family: "Amazon Ember";
+      font-weight: 300;
+      src: url("../../assets/fonts/AmazonEmber-Light.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Amazon Ember";
+      font-weight: 400;
+      src: url("../../assets/fonts/AmazonEmber-Regular.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Amazon Ember";
+      font-weight: 400;
+      font-style: italic;
+      src: url("../../assets/fonts/AmazonEmber-Italic.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Amazon Ember";
+      font-weight: 700;
+      src: url("../../assets/fonts/AmazonEmber-Bold.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Amazon Ember Modern Display";
+      font-weight: 700;
+      src: url("../../assets/fonts/AmazonEmberModernDisplay-Bold.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Amazon Ember", Arial, sans-serif;
+      color: #111;
+      background: #fff;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    a { color: #0066c0; text-decoration: none; }
+    a:hover { color: #c7511f; text-decoration: underline; }
+
+    /* logo (same amazon wordmark as the navbar, recoloured black for white bg) */
+    .ap-logo {
+      display: block;
+      width: 100px;
+      margin: 18px auto 4px;
+    }
+
+    .ap-logo img { width: 100%; height: auto; display: block; }
+
+    main { flex: 1; }
+
+    /* card */
+    .ap-card {
+      width: 350px;
+      max-width: calc(100% - 28px);
+      margin: 14px auto 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px 26px 26px;
+    }
+
+    .ap-card h1 {
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 31px;
+      border: 1px solid #a6a6a6;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 15px;
+      box-shadow: inset 0 1px 2px rgba(15, 17, 17, 0.1);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #e77600;
+      box-shadow: 0 0 3px 2px rgba(228, 121, 17, 0.5);
+    }
+
+    .ap-continue {
+      width: 100%;
+      height: 31px;
+      margin-top: 16px;
+      background: #ffd814;
+      border: 1px solid #fcd200;
+      border-radius: 100px;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 17, 17, 0.15);
+    }
+
+    .ap-continue:hover { background: #f7ca00; }
+
+    .ap-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #b12704;
+    }
+
+    .ap-terms {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .ap-divider {
+      display: flex;
+      align-items: center;
+      margin: 22px 0 14px;
+      color: #767676;
+      font-size: 12px;
+    }
+
+    .ap-business h2 {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .ap-business a { font-size: 13px; }
+
+    /* footer */
+    footer {
+      margin-top: 30px;
+      border-top: 1px solid #e7e7e7;
+      padding: 22px 0 30px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff, #fafafa);
+    }
+
+    .ap-foot-links a { font-size: 11px; margin: 0 9px; }
+
+    .ap-copy {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .ap-demo {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    @media (max-width: 640px) {
+      .ap-card {
+        width: 100%;
+        max-width: 100%;
+        border: 0;
+        border-radius: 0;
+        padding: 10px 18px 26px;
+        margin-top: 6px;
+      }
+      .ap-card h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- logo links back to the home page -->
+  <a class="ap-logo" href="../../index.html" aria-label="Amazon">
+    <img src="../../assets/ui/amazon-logo-black.png" alt="amazon" width="196" height="68">
+  </a>
+
+  <main>
+    <section class="ap-card">
+      <h1>Sign in or create account</h1>
+
+      <form id="ap-form" novalidate>
+        <label for="ap-id">Enter mobile number or email</label>
+        <input type="text" id="ap-id" autocomplete="off">
+        <button type="submit" class="ap-continue">Continue</button>
+        <p class="ap-note" id="ap-note" hidden>Sign-in is disabled in this demo.</p>
+      </form>
+
+      <p class="ap-terms">
+        By continuing, you agree to Amazon's
+        <a href="#">Conditions of Use</a> and <a href="#">Privacy Notice</a>.
+      </p>
+
+      <div class="ap-divider"></div>
+
+      <div class="ap-business">
+        <h2>Buying for work?</h2>
+        <a href="#">Create a free business account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="ap-foot-links">
+      <a href="#">Conditions of Use</a>
+      <a href="#">Privacy Notice</a>
+      <a href="#">Help</a>
+    </p>
+    <p class="ap-copy">&copy; 1996&ndash;2026, Amazon.com, Inc. or its affiliates</p>
+    <p class="ap-demo">Educational clone for a college assignment. Not affiliated with Amazon.</p>
+  </footer>
+
+  <script>
+    // Demo only: the field is never submitted or stored anywhere.
+    document.getElementById("ap-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      document.getElementById("ap-note").hidden = false;
+    });
+  </script>
+</body>
+</html>
