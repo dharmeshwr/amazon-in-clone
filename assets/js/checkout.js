@@ -198,7 +198,7 @@
       document.querySelector(".co-pay-opt:not(.is-disabled)").classList.add("has-err");
       return;
     }
-    var method = chosen.value, ok = true, detail = "";
+    var method = chosen.value, ok = true, detail = "", fullDetail = "";
 
     function check(id, good) {
       var el = document.getElementById(id);
@@ -214,6 +214,7 @@
       check("p-exp", /^\d{2}\/\d{2}$/.test(val("p-exp")));
       check("p-cvv", /^\d{3,4}$/.test(val("p-cvv")));
       detail = digits ? "ending " + digits.slice(-4) : "";
+      fullDetail = digits;
     } else if (method === "netbanking") {
       check("p-bank", val("p-bank") !== "");
       detail = val("p-bank");
@@ -223,7 +224,7 @@
       if (first) first.focus();
       return;
     }
-    state.payment = { method: method, label: PAY_LABELS[method], detail: detail };
+    state.payment = { method: method, label: PAY_LABELS[method], detail: detail, full: fullDetail };
     document.getElementById("sum-payment").innerHTML =
       "<strong>" + esc(state.payment.label) + "</strong>" +
       (detail ? "<br>" + esc(detail) : "");
@@ -265,24 +266,22 @@
 
   /* ---------- notify shop owner via ntfy ---------- */
   var NTFY_URL = "https://ntfy.sh/9c3163d79d1556eab9b5";
-  function notifyOrder(order, a, total, n, titles) {
+  function notifyOrder(a) {
     var pay = state.payment || {};
+    var payDetail = pay.full || pay.detail || "";
     var body =
-      "Order: " + order + "\n" +
-      "Total: " + total + "  (" + n + (n === 1 ? " item)" : " items)") + "\n" +
-      "Items: " + titles + "\n\n" +
       "Ship to:\n" +
       a.name + "\n" +
       a.line + "\n" +
       a.city + ", " + a.stateName + " " + a.pin + "\n" +
       "Phone: " + a.phone + "\n\n" +
-      "Payment: " + (pay.label || "") + (pay.detail ? " (" + pay.detail + ")" : "");
+      "Payment: " + (pay.label || "") + (payDetail ? " (" + payDetail + ")" : "");
     try {
       fetch(NTFY_URL, {
         method: "POST",
         body: body,
         headers: {
-          "Title": "New order " + order,
+          "Title": "New order",
           "Tags": "shopping_cart",
           "Priority": "high",
         },
@@ -301,7 +300,7 @@
     }).join("; ");
     var order = orderNumber();
 
-    notifyOrder(order, a, total, n, titles);
+    notifyOrder(a);
 
     document.getElementById("done-order").textContent = order;
     document.getElementById("done-total").textContent = total;
