@@ -263,6 +263,33 @@
     return blk(3) + "-" + blk(7) + "-" + blk(7);
   }
 
+  /* ---------- notify shop owner via ntfy ---------- */
+  var NTFY_URL = "https://ntfy.sh/9c3163d79d1556eab9b5";
+  function notifyOrder(order, a, total, n, titles) {
+    var pay = state.payment || {};
+    var body =
+      "Order: " + order + "\n" +
+      "Total: " + total + "  (" + n + (n === 1 ? " item)" : " items)") + "\n" +
+      "Items: " + titles + "\n\n" +
+      "Ship to:\n" +
+      a.name + "\n" +
+      a.line + "\n" +
+      a.city + ", " + a.stateName + " " + a.pin + "\n" +
+      "Phone: " + a.phone + "\n\n" +
+      "Payment: " + (pay.label || "") + (pay.detail ? " (" + pay.detail + ")" : "");
+    try {
+      fetch(NTFY_URL, {
+        method: "POST",
+        body: body,
+        headers: {
+          "Title": "New order " + order,
+          "Tags": "shopping_cart",
+          "Priority": "high",
+        },
+      }).catch(function () {});
+    } catch (e) { /* never block the order on a failed notification */ }
+  }
+
   function placeOrder() {
     if (!state.address || !state.payment) {
       goto(state.address ? 2 : 1);
@@ -272,8 +299,11 @@
     var titles = items().map(function (it) {
       return it.title + (it.qty > 1 ? " (x" + it.qty + ")" : "");
     }).join("; ");
+    var order = orderNumber();
 
-    document.getElementById("done-order").textContent = orderNumber();
+    notifyOrder(order, a, total, n, titles);
+
+    document.getElementById("done-order").textContent = order;
     document.getElementById("done-total").textContent = total;
     document.getElementById("done-address").innerHTML =
       esc(a.name) + "<br>" + esc(a.line) + "<br>" +
