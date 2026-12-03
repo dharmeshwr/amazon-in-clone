@@ -1556,17 +1556,16 @@ body.modal-open {
     visibility: visible;
   }
 
-  /* carousel: centred tiles with neighbours peeking in */
+  /* carousel: tiles sit near the left edge, next one peeking in on the right */
   .hero-track {
-    padding: 12px 12%;
+    padding: 12px 12% 12px 12px;
     gap: 10px;
-    scroll-padding: 0 12%;
   }
 
   .hero-tile {
     flex: 0 0 100%;
     min-width: 0;
-    scroll-snap-align: center;
+    scroll-snap-align: start;
     border-radius: 16px;
   }
 
@@ -1675,4 +1674,407 @@ body.modal-open {
       transform: translateY(100%);
     }
   }
+}
+
+/* ===================== Spin & win ===================== */
+.spin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.spin-overlay.open {
+  display: flex;
+}
+
+.spin-sheet {
+  position: relative;
+  width: 420px;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fff;
+  animation: spin-in 0.3s ease;
+}
+.spin-sheet.wheel-mode {
+  background:
+    radial-gradient(circle at 50% 42%, #ffe259 0%, #ffd21e 55%, #f8c400 100%);
+}
+@keyframes spin-in {
+  from {
+    transform: translateY(24px) scale(0.98);
+    opacity: 0;
+  }
+}
+
+.spin-sheet::-webkit-scrollbar {
+  width: 0;
+}
+
+.spin-x {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 300;
+}
+.spin-sheet:not(.wheel-mode) .spin-x {
+  background: rgba(0, 0, 0, 0.1);
+  color: #333;
+}
+
+.spin-step {
+  text-align: center;
+  padding: 18px 20px 22px;
+}
+.spin-step.spin-pad {
+  padding: 18px 22px 28px;
+  min-height: 560px;
+}
+.spin-step.spin-pad:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.spin-title {
+  font-family: "Amazon Ember", Arial, sans-serif;
+  font-weight: 800;
+  font-size: 46px;
+  color: #ffd814;
+  -webkit-text-stroke: 3px #1a1a1a;
+  paint-order: stroke fill;
+  letter-spacing: -1px;
+  margin: 2px 0 10px;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.spin-title-sm {
+  font-size: 40px;
+  margin-bottom: 18px;
+}
+
+/* ---- wheel ---- */
+.wheel-wrap {
+  position: relative;
+  margin: 6px auto 2px;
+  width: 340px;
+  max-width: 100%;
+}
+.wheel-area {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: rotate(0deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+.wheel-svg.spinning {
+  transition: transform 7s cubic-bezier(0.17, 0.67, 0.12, 1);
+}
+.wheel-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ef4b4b, #cf1f1f);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  border: 4px solid #ffe27a;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  cursor: pointer;
+}
+.wheel-hub:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+.wheel-pointer {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+  border-right: 26px solid #f6a500;
+  filter: drop-shadow(-2px 0 1px rgba(0, 0, 0, 0.25));
+  z-index: 2;
+}
+
+.spin-stem {
+  width: 54px;
+  height: 46px;
+  margin: 30px auto 0;
+  background: linear-gradient(#ffcf3d, #f7bd1f);
+}
+
+.spin-won {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #4a3b00;
+  animation: spin-won-in 0.4s ease;
+}
+@keyframes spin-won-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.spin-cta {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #4a3b00;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+.spin-cta:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.spin-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 0 4px;
+}
+.spin-links a {
+  color: #0a6ca8;
+  font-size: 16px;
+}
+
+/* ---- question step ---- */
+.q-head,
+.win-head {
+  color: #2e8540;
+  font-size: 24px;
+  font-weight: 500;
+  text-align: left;
+  margin-bottom: 10px;
+}
+.q-sub {
+  text-align: left;
+  font-size: 18px;
+  color: #111;
+  margin-bottom: 18px;
+}
+.q-card {
+  border: 1px solid #e3e3e3;
+  background: #fafafa;
+  border-radius: 6px;
+  padding: 18px 16px;
+  text-align: left;
+}
+.q-text {
+  font-size: 18px;
+  line-height: 1.45;
+  color: #111;
+  margin-bottom: 18px;
+}
+.q-opt {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-radius: 6px;
+  border: 1px solid #cfcfcf;
+  background: #fff;
+  color: #111;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.q-opt:last-child {
+  margin-bottom: 0;
+}
+.q-opt.correct {
+  background: #4a7c17;
+  border-color: #4a7c17;
+  color: #fff;
+}
+.q-opt.wrong {
+  background: #fdECEC;
+  border-color: #cc0c39;
+  color: #cc0c39;
+}
+.q-rule {
+  border: none;
+  border-top: 1px solid #e3e3e3;
+  margin: 24px 0 18px;
+}
+.q-terms {
+  display: block;
+  text-align: left;
+  color: #0a6ca8;
+  font-size: 14px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* ---- winner step ---- */
+.win-sub {
+  text-align: center;
+  font-size: 18px;
+  color: #111;
+  margin-bottom: 18px;
+}
+.win-head {
+  text-align: center;
+}
+.win-prize {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  padding: 14px;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+a.win-prize:hover {
+  border-color: #e77600;
+  box-shadow: 0 0 0 1px #e77600;
+  text-decoration: none;
+}
+a.win-prize:hover .win-name { color: #c7511f; }
+.win-thumb {
+  flex: 0 0 72px;
+  height: 92px;
+  border-radius: 6px;
+  background: #f3f3f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  overflow: hidden;
+}
+.win-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.win-name {
+  font-size: 17px;
+  line-height: 1.4;
+  color: #111;
+  margin-bottom: 8px;
+}
+.win-price {
+  color: #b12704;
+  font-size: 20px;
+  font-weight: 500;
+}
+.win-proceed {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 16px;
+  border-radius: 23px;
+  background: #ffd814;
+  color: #0f1111;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #fcd200;
+}
+.win-proceed:hover {
+  background: #f7ca00;
+}
+.win-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.win-banner-orange {
+  margin: 14px 0 18px;
+  background: #c6792a;
+  color: #fff;
+}
+.win-banner-emoji {
+  font-size: 22px;
+}
+.win-banner-text {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.win-shop {
+  background: #ffd814;
+  color: #0f1111;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 16px;
+  white-space: nowrap;
+}
+
+/* phones: floating card, not full screen */
+@media (max-width: 640px) {
+  .spin-overlay {
+    padding: 14px;
+  }
+  .spin-sheet {
+    width: 380px;
+    max-width: 100%;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    border-radius: 16px;
+  }
+  .spin-step {
+    padding: 14px 16px 18px;
+  }
+  .spin-step.spin-pad {
+    min-height: 0;
+  }
+  .spin-title {
+    font-size: 38px;
+  }
+  .spin-title-sm {
+    font-size: 34px;
+  }
+  .wheel-wrap {
+    width: 290px;
+  }
+}
+
+/* confetti burst after the wheel stops (sits above the spin modal) */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 400;
+  pointer-events: none;
 }

@@ -2877,6 +2877,82 @@
       </div>
     </div>
 
+    <!-- ================= SPIN & WIN ================= -->
+    <div class="spin-overlay" id="spin-modal" aria-hidden="true">
+      <div class="spin-sheet wheel-mode" id="spin-sheet" role="dialog" aria-modal="true" aria-label="Spin and win">
+        <button class="spin-x" id="spin-close" aria-label="Close">&times;</button>
+
+        <!-- STEP 1 & 2: the wheel -->
+        <section class="spin-step" data-step="wheel">
+          <h2 class="spin-title">Spin &amp; win</h2>
+
+          <div class="wheel-wrap">
+            <div class="wheel-area" id="wheel-area">
+              <!-- svg + hub + pointer injected by script.js -->
+            </div>
+          </div>
+
+          <div class="spin-stem"></div>
+          <p class="spin-won" id="spin-won" hidden>🎉 Congratulations! You won an iPhone 17 Pro</p>
+          <button class="spin-cta" id="spin-btn">Tap to Spin</button>
+
+          <div class="spin-links">
+            <a href="#" id="howto-link">How to play</a>
+            <a href="#">Terms &amp; conditions</a>
+          </div>
+        </section>
+
+        <!-- STEP 3: question -->
+        <section class="spin-step spin-pad" data-step="question" hidden>
+          <h2 class="spin-title spin-title-sm">Spin &amp; win</h2>
+          <h3 class="q-head">Well done</h3>
+          <p class="q-sub">Answer correctly to enter the lucky draw.</p>
+
+          <div class="q-card">
+            <p class="q-text">
+              Using which bank's debit or credit card can you avail 10% instant
+              discount on shopping during the Great Indian Festival?
+            </p>
+            <button class="q-opt" data-correct="true">SBI Bank</button>
+            <button class="q-opt" data-correct="true">HDFC Bank</button>
+          </div>
+
+          <hr class="q-rule" />
+          <a href="#" class="q-terms">Terms and conditions</a>
+        </section>
+
+        <!-- STEP 4: winner -->
+        <section class="spin-step spin-pad" data-step="winner" hidden>
+          <h2 class="spin-title spin-title-sm">Spin &amp; win</h2>
+          <h3 class="win-head">Congratulations</h3>
+          <p class="win-sub">You just won a</p>
+
+          <a class="win-prize" href="dp/B0FQF5DG3P/">
+            <div class="win-thumb"><img src="assets/images/iphone-deep-blue.jpg" alt="Apple iPhone 17 Pro in Deep Blue" /></div>
+            <div class="win-info">
+              <p class="win-name">
+                Apple iPhone 17 Pro 512 GB: 15.93 cm (6.3&rdquo;) Display with
+                ProMotion up to 120Hz, A19 Pr&hellip;
+              </p>
+              <p class="win-price">&#8377; 0</p>
+            </div>
+          </a>
+
+          <button class="win-proceed" id="win-proceed">Proceed</button>
+
+          <a href="index.html" class="win-banner win-banner-orange">
+            <span class="win-banner-emoji" aria-hidden="true">🧴</span>
+            <span class="win-banner-text">Exciting<br />deals for you</span>
+            <span class="win-shop">Shop now</span>
+          </a>
+
+          <a href="#" class="q-terms">Terms and conditions</a>
+        </section>
+      </div>
+    </div>
+
     <script src="script.js"></script>
+    <script>window.SITE_ROOT = "";</script>
+    <script src="assets/js/cart.js?v=3"></script>
   </body>
 </html>

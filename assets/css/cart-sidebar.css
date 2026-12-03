@@ -1,0 +1,375 @@
+/* "Added to cart" sidebar on the product page. Everything is namespaced .acs- so it can't clash with Amazon's CSS. */
+
+.acs-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  z-index: 2147483000;
+}
+
+.acs-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: min(680px, 100vw);
+  background: #eaeded;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+  z-index: 2147483001;
+  display: none;
+  flex-direction: column;
+  font-family: "Amazon Ember", Arial, sans-serif;
+  color: #0f1111;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* shown instantly, no slide/fade */
+.acs-open .acs-overlay {
+  display: block;
+}
+
+.acs-open .acs-panel {
+  display: flex;
+}
+
+html.acs-lock,
+html.acs-lock body {
+  overflow: hidden;
+}
+
+.acs-panel *,
+.acs-panel *::before,
+.acs-panel *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- header ---------- */
+.acs-head {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  background: #fff;
+  padding: 22px 56px 22px 40px;
+  flex-shrink: 0;
+}
+
+.acs-added {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 170px;
+}
+
+.acs-added-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.acs-check {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.acs-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.acs-summary {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.acs-subtotal {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.acs-subtotal b {
+  font-weight: 700;
+}
+
+.acs-subtotal .acs-amount {
+  color: #b12704;
+  font-weight: 700;
+}
+
+.acs-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #565959;
+}
+
+.acs-close:hover {
+  background: #f0f2f2;
+  color: #0f1111;
+}
+
+.acs-close:focus-visible,
+.acs-btn:focus-visible,
+.acs-title:focus-visible {
+  outline: 2px solid #007185;
+  outline-offset: 2px;
+}
+
+/* loading: spinner in place of "Added to cart" + subtotal, header keeps its height */
+.acs-spinner {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  background: url("../ui/spinner.png") 50% 50% / 32px no-repeat;
+  animation: acs-spin 1s linear infinite;
+}
+
+.acs-head.is-loading .acs-spinner {
+  display: block;
+}
+
+.acs-head.is-loading .acs-added,
+.acs-head.is-loading .acs-summary {
+  visibility: hidden;
+}
+
+@keyframes acs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- buttons ---------- */
+.acs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd814;
+  color: #0f1111;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(213, 217, 217, 0.5);
+}
+
+.acs-btn:hover {
+  background: #f7ca00;
+  color: #0f1111;
+  text-decoration: none;
+}
+
+.acs-btn-cart {
+  width: 100%;
+  max-width: 240px;
+  min-height: 40px;
+  font-size: 16px;
+}
+
+.acs-btn-add {
+  width: 170px;
+}
+
+.acs-btn-add.is-added {
+  background: #fff;
+  color: #067d62;
+  box-shadow: inset 0 0 0 1px #d5d9d9;
+  cursor: default;
+}
+
+/* ---------- recommendations ---------- */
+.acs-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+.acs-recs {
+  background: #fff;
+  padding: 22px 24px 8px;
+}
+
+.acs-recs h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.acs-group + .acs-group {
+  border-top: 1px solid #d5d9d9;
+  margin-top: 8px;
+  padding-top: 14px;
+}
+
+.acs-group h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #565959;
+}
+
+.acs-item {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 12px 0 20px;
+}
+
+.acs-item-img {
+  display: grid;
+  place-items: center;
+  height: 160px;
+}
+
+.acs-item-img img {
+  max-width: 150px;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.acs-title {
+  display: block;
+  color: #2162a1;
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  margin-bottom: 6px;
+}
+
+.acs-title:hover {
+  color: #c7511f;
+  text-decoration: underline;
+}
+
+.acs-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #0f1111;
+  margin-bottom: 4px;
+}
+
+.acs-stars {
+  display: inline-flex;
+}
+
+.acs-stars svg {
+  width: 16px;
+  height: 16px;
+}
+
+.acs-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.acs-price-now {
+  color: #b12704;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.acs-price-now sup {
+  font-size: 12px;
+  top: -0.75em;
+}
+
+.acs-price-mrp {
+  color: #565959;
+  text-decoration: line-through;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 600px) {
+  .acs-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px 48px 18px 18px;
+    gap: 12px;
+  }
+
+  .acs-added {
+    flex-direction: row;
+    min-width: 0;
+  }
+
+  .acs-summary {
+    align-items: stretch;
+    padding-top: 0;
+  }
+
+  .acs-subtotal {
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .acs-btn-cart {
+    max-width: none;
+  }
+
+  .acs-recs {
+    padding: 18px 16px 4px;
+  }
+
+  .acs-recs h2 {
+    font-size: 20px;
+  }
+
+  .acs-item {
+    grid-template-columns: 110px 1fr;
+    gap: 14px;
+  }
+
+  .acs-item-img {
+    height: 120px;
+  }
+
+  .acs-item-img img {
+    max-width: 100px;
+    max-height: 120px;
+  }
+
+  .acs-btn-add {
+    width: 100%;
+  }
+}
+
