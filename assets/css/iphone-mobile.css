@@ -1,0 +1,687 @@
+/* ==========================================================================
+   iPhone product page — mobile layout
+   Turns the saved Amazon desktop detail page into a single-column mobile
+   view that mirrors the Amazon.in app/product layout (ref: mobile-iphone.PNG).
+   Scoped entirely to narrow viewports so the desktop layout is untouched.
+   ========================================================================== */
+
+@media (max-width: 767px) {
+
+  /* ---- Page shell ------------------------------------------------------- */
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-width: 0 !important; overflow-x: hidden; }
+
+  #a-page,
+  #dp,
+  #dp-container,
+  #ppd,
+  #centerCol,
+  #leftCol,
+  #rightCol,
+  .a-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Hard clamp: a saved desktop page has many fixed-width widgets that push
+     the document wider than the phone. Clip overflow at every structural
+     wrapper so there is no horizontal scroll / empty right gutter. `clip`
+     contains children without turning these into scroll containers. */
+  html, body,
+  #a-page,
+  #dp,
+  #dp-container,
+  #ppd,
+  #centerCol,
+  #leftCol,
+  #rightCol,
+  #navFooter,
+  #rhf,
+  #navbar {
+    overflow-x: clip !important;
+    max-width: 100vw !important;
+  }
+
+  #dp-container.a-container,
+  .a-container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* ---- Header: rebuild the desktop belt as the Amazon mobile app bar -----
+     Target (ref: mobile-iphone.PNG):
+        row 1  ☰  amazon.in            Sign in ›  👤   🛒 0
+        row 2  [ full-width search field                     ]
+        row 3  📍 Delivering to …  ·  Update location ⌄   (lighter sub-bar)
+
+     The saved page is the DESKTOP nav: the hamburger lives in a separate
+     #nav-main block, the location sits beside the logo, and everything is
+     one wide row. We flatten #nav-belt + #nav-main into a single flex row
+     on #navbar with `display:contents`, then re-order the pieces. */
+
+  #navbar-main,
+  #navbar,
+  #nav-belt { min-width: 0 !important; width: 100% !important; }
+
+  /* #navbar is the flex row. Both belts (#nav-belt + #nav-main, the latter
+     carrying the hamburger) and all their column wrappers collapse with
+     `display:contents`, so the real pieces — hamburger, logo, search,
+     account, cart, location — sit directly in one wrapping flex row that we
+     re-order into the app's three stacked rows. */
+  #navbar {
+    display: flex !important;
+    flex-direction: row !important;   /* the nav-flex class defaults to column */
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    background: #131921 !important;
+    padding: 7px 12px 7px 8px !important;   /* tighter left so ☰ sits near the edge */
+    box-sizing: border-box !important;
+    column-gap: 9px !important;
+    row-gap: 9px !important;
+  }
+  #navbar > #nav-belt,
+  #navbar > #nav-main,
+  #nav-belt > .nav-left,
+  #nav-belt > .nav-fill,
+  #nav-belt > .nav-right,
+  #nav-belt #nav-tools,
+  #nav-main > .nav-left,
+  #nav-main > .nav-fill,
+  #nav-main > .nav-right { display: contents !important; }
+
+  /* Order the pieces into the three rows */
+  #nav-hamburger-menu   { order: 1 !important; }
+  #nav-logo             { order: 2 !important; }
+  #nav-link-accountList { order: 3 !important; margin-left: auto !important; }
+  #nav-cart             { order: 4 !important; }
+  #nav-search           { order: 5 !important; flex: 1 0 100% !important; }
+  #nav-global-location-slot { order: 6 !important; flex: 1 0 100% !important; }
+
+  /* Drop everything the app header doesn't show, and — crucially — the
+     full-height flyout anchors (#nav-flyout-ewc is 844px tall) and category
+     strips that would otherwise explode the flattened flex row. */
+  #icp-nav-flyout,                /* EN language selector */
+  #nav-orders,                    /* Returns & Orders      */
+  #nav-tools .nav-divider,
+  #nav-belt-search,
+  #nav-xshop,
+  #nav-xshop-container,
+  #nav-shop,
+  #nav-subnav,
+  #nav-subnav-toaster,
+  #nav-progressive-subnav,
+  #nav-flyout-ewc,
+  #nav-flyout-iss-anchor,
+  #navbar [id^="nav-flyout-"],
+  #navbar .nav-flyout { display: none !important; }
+
+  /* Hamburger: show just the icon button (its mega-menu flyout is hidden
+     above) at the far left of row 1. */
+  #nav-hamburger-menu {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: auto !important;
+    padding: 0 2px 0 0 !important;
+    margin: 0 !important;
+  }
+  #nav-hamburger-menu .hm-icon-label { display: none !important; }   /* "All" */
+  #nav-hamburger-menu .hm-icon {
+    margin: 0 !important;
+    width: 22px !important;
+    height: 20px !important;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23ffffff'%20stroke-width='2'%20stroke-linecap='round'%3E%3Cpath%20d='M3%206h18M3%2012h18M3%2018h18'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 22px 20px !important;
+  }
+
+  /* Logo: tidy, app-sized. The desktop stylesheet gives #nav-logo a tall
+     fixed height (it fills the full-height desktop belt), which left a big
+     empty gap under the logo once the belt became auto-height. Cap it. */
+  #nav-logo {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: center !important;
+    margin: 0 -26px 0 0 !important;          /* reclaim the space freed by scaling */
+    padding: 0 !important;
+    transform: scale(.76) !important;        /* app-sized logo */
+    transform-origin: left center !important;
+  }
+  #nav-logo-sprites {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Search remnants: hide the "All" scope card, its divider and the ISS
+     flyout anchor that leave a stray square beneath the Go button. */
+  #nav-search-dropdown-card,
+  #nav-iss-attach,
+  #nav-flyout-searchAjax,
+  #nav-flyout-iss-anchor,
+  #nav-search .nav-search-facade { display: none !important; }
+  #nav-search .nav-search-submit { height: 40px !important; }
+
+  /* Account: the desktop block is a two-line "Hello, sign in / Account &
+     Lists ▾". The app shows a single "Sign in ›" next to a person icon.
+     Hide the real text/arrow and render our own label + outline-person. */
+  #nav-link-accountList { padding: 0 !important; align-self: center !important; height: auto !important; }
+  #nav-link-accountList > a {
+    display: inline-flex !important;
+    flex-direction: row !important;      /* nav class forces column → undo */
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 0 !important;
+    height: auto !important;
+    line-height: 1 !important;
+  }
+  #nav-link-accountList .nav-line-1,
+  #nav-link-accountList .nav-line-2,
+  #nav-link-accountList .nav-arrow,
+  #nav-link-accountList .nav-icon { display: none !important; }
+  #nav-link-accountList > a::before {
+    content: "Sign in \203A";               /* › */
+    color: #fff !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+  }
+  #nav-link-accountList > a::after {
+    content: "" !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='8'%20r='3.6'/%3E%3Cpath%20d='M4.5%2020.5a7.5%207.5%200%200%201%2015%200'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+  }
+
+  /* Cart: the desktop sprite glyph renders clipped/half at mobile size, so
+     swap it for a clean inline-SVG cart and drop the "Cart" text label; the
+     count sits over the basket as an orange badge, like the app. */
+  #nav-cart {
+    flex: 0 0 auto !important;
+    padding: 0 2px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    position: relative !important;
+  }
+  #nav-cart #nav-cart-text-container,
+  #nav-cart .nav-line-1,
+  #nav-cart .nav-line-2 { display: none !important; }
+
+  #nav-cart .nav-cart-count-container {
+    position: relative !important;
+    width: 34px !important;
+    height: 32px !important;
+    display: block !important;
+  }
+  #nav-cart .nav-cart-icon {
+    width: 34px !important;
+    height: 32px !important;
+    /* Open-top cart: the basket has no top rail, so the count sits in the
+       opening without crossing any line. */
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M2%204h2.6l1.5%203.8'/%3E%3Cpath%20d='M6.1%207.8L7.8%2016h8.4l1.9-8.2'/%3E%3Ccircle%20cx='9.5'%20cy='20'%20r='1.25'/%3E%3Ccircle%20cx='16.5'%20cy='20'%20r='1.25'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center bottom !important;
+    background-size: contain !important;
+    display: block !important;
+  }
+  #nav-cart .nav-cart-count {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    text-align: center !important;
+    color: #f08804 !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    padding-left: 5px !important;         /* centre over the basket opening */
+    white-space: nowrap !important;
+  }
+
+  /* Search: full-width field on its own row, app-style rounded */
+  #nav-search { width: 100% !important; margin: 0 !important; }
+  #nav-search .nav-search-field { width: 100% !important; }
+  #nav-search .nav-search-field .nav-input,
+  #twotabsearchtextbox { height: 40px !important; font-size: 16px !important; }
+  #nav-search .nav-search-dropdown,
+  #nav-search .nav-search-scope,
+  #nav-bar-left { display: none !important; }
+  #nav-search .nav-search-submit #nav-search-submit-button { height: 40px !important; }
+  #nav-search .nav-search-submit { border-radius: 0 8px 8px 0 !important; overflow: hidden !important; }
+  #nav-search .nav-bb-left,
+  #nav-search .nav-search-field { border-radius: 8px 0 0 8px !important; }
+
+  /* Location: its own lighter sub-bar below the search, full width */
+  #nav-global-location-slot {
+    background: #232f3e !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 -12px -7px -8px !important;   /* bleed to the padded edges */
+    padding: 0 !important;
+    border-top: 1px solid rgba(255,255,255,.08) !important;
+  }
+  /* One line: "📍 Delivering to … 400001 – Update location ⌄".
+     Use an inline (not flex) formatting context so white-space:nowrap keeps
+     the whole string on a single line regardless of the desktop nav's
+     block-level nav-line spans. */
+  #nav-global-location-slot #nav-global-location-popover-link,
+  #nav-global-location-slot .nav-a {
+    display: block !important;
+    padding: 11px 14px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #nav-packard-glow-loc-icon {
+    display: inline-block !important;
+    vertical-align: middle !important;
+    margin-right: 7px !important;
+  }
+  #glow-ingress-block,
+  #glow-ingress-line1,
+  #glow-ingress-line2 {
+    display: inline !important;
+    float: none !important;          /* nav-line spans are float:left → clear */
+    white-space: nowrap !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    vertical-align: middle !important;
+  }
+  /* " – " between the delivery text and the action, and a trailing chevron */
+  #glow-ingress-line1::after { content: " \2013 "; }
+  #glow-ingress-line2::after { content: " \2304"; }   /* ⌄ */
+
+  /* ---- Product area: single column in the right reading order ----------- */
+  #dp-container {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: wrap !important;
+  }
+
+  /* Target reading order (ref: mobile-iphone.PNG):
+        brand / title / rating  →  image  →  price / offers / swatches  →  buy box
+     The source order is right → left → center, and the title+rating live
+     inside #centerCol together with the price and swatches. Flatten
+     #centerCol with `display:contents` so its feature blocks become direct
+     flex items of #dp-container; then the title+rating cluster can rise
+     above the gallery while the price/swatches stay below it. */
+  #centerCol { display: contents !important; }
+
+  /* Row order under the nav:  brand+rating → title → "100+ bought" → image */
+  .m-brand-row                           { order: -32 !important; }
+  #title_feature_div                     { order: -31 !important; }
+  #socialProofingAsinFaceout_feature_div { order: -30 !important; }
+  #leftCol                               { order: -20 !important; }  /* image */
+  /* remaining #centerCol blocks keep order 0 → directly under the image */
+  #rightCol                              { order:  10 !important; }  /* buy box */
+
+  /* Brand row: "Visit the Apple Store" on the left, star rating + count on
+     the right, on one line (ref). */
+  .m-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin: 0 0 4px !important;
+  }
+  .m-brand-row #bylineInfo_feature_div,
+  .m-brand-row #averageCustomerReviews_feature_div {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+  }
+  .m-brand-row #bylineInfo { font-size: 15px !important; }
+  .m-brand-row #averageCustomerReviews_feature_div { white-space: nowrap !important; }
+  /* Rating: show stars + review count like the app; drop the dropdown caret */
+  #averageCustomerReviews_feature_div .a-icon-dropdown,
+  #acrPopover .a-icon-dropdown { display: none !important; }
+  #acrCustomerReviewText { font-size: 14px !important; color: #0F1111 !important; }
+
+  /* Title: lighter weight / smaller, matching the app's product heading */
+  #productTitle {
+    font-size: 17px !important;
+    font-weight: 400 !important;
+    line-height: 1.1 !important;
+    color: #333 !important;
+  }
+
+  #leftCol,
+  #rightCol,
+  #centerCol > .celwidget,
+  #centerCol > div {
+    float: none !important;
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    margin: 0 !important;        /* no blanket margin: the page has dozens of
+                                    empty placeholder feature-divs that would
+                                    otherwise each add a gap */
+    padding: 0 !important;
+  }
+
+  /* Collapse the empty placeholder widgets entirely */
+  #dp-container div[id$="_feature_div"]:empty,
+  #above-dp-container,
+  #iesABBanner_feature_div { display: none !important; }
+
+  /* Spacing only between the REAL, visible sections */
+  #leftCol,
+  #rightCol,
+  .m-brand-row,
+  #title_feature_div,
+  #socialProofingAsinFaceout_feature_div,
+  #appleFamilyStripe_feature_div,
+  #apex_desktop,
+  #vsxoffers_feature_div,
+  #iconfarmv2_feature_div,
+  #twister_feature_div,
+  #buyingOptionRipersInlineBadge_feature_div,
+  #productOverview_feature_div,
+  #featurebullets_feature_div { margin: 0 0 14px 0 !important; }
+
+  /* ---- Image gallery ---------------------------------------------------- */
+  #imageBlock_feature_div,
+  #imageBlock,
+  .primaryViewGridContainer { width: 100% !important; }
+
+  /* Collapse the fixed-left thumbnail grid into a plain centered image */
+  #imageBlock .a-fixed-left-grid-inner { padding-left: 0 !important; }
+  #altImages { display: none !important; }
+  #imageBlock .a-col-right,
+  #imageBlock .regularImageBlockViewLayout {
+    padding-left: 0 !important;
+    float: none !important;
+    width: 100% !important;
+  }
+
+  #main-image-container,
+  #imageBlockContainer,
+  #imgTagWrapperId,
+  .imgTagWrapper,
+  #imageBlock .a-col-right,
+  #imageBlock .regularImageBlockViewLayout,
+  #ivLargeImage,
+  .image-canvas-wrapper,
+  #imgTagWrapperId > span,
+  #main-image-container > ul,
+  #main-image-container li.image.selected,
+  #main-image-container li.image {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #landingImage,
+  #imageBlock .a-dynamic-image {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    display: block !important;
+  }
+
+  /* JS-injected "Click to see full view" caption under the image — the app
+     has no such link; drop it so the gallery reads as a clean image. */
+  #image-canvas-caption,
+  .regularImageBlockViewLayout > .a-row.a-text-center { display: none !important; }
+
+  /* Let the image canvas take the full column height without the desktop
+     fixed aspect box letter-boxing it. */
+  #main-image-container,
+  #imageBlockContainer,
+  #imgTagWrapperId { max-height: none !important; }
+
+  /* Keep the small Prime badge / inline logos at their natural size
+     (higher specificity than the generic .celwidget image rule below). */
+  .celwidget .prime-logo img.a-dynamic-image,
+  #abb-widget-section img,
+  .prime-logo img {
+    max-width: 70px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* Share icon shouldn't overlap the image */
+  #ssf-primary-widget-desktop { top: 0 !important; }
+
+  /* ---- Title / price / swatches ----------------------------------------- */
+  #titleSection,
+  #centerCol .a-section { max-width: 100% !important; }
+  /* (title sizing is handled by the #productTitle rule above) */
+
+  /* Price block — keep it prominent like the app */
+  #corePriceDisplay_desktop_feature_div .a-price-whole,
+  .priceToPay .a-price-whole,
+  #apex_desktop .a-price-whole { font-size: 28px !important; }
+
+  /* Buy box fills the width and reads as a card */
+  #desktop_buybox,
+  #buybox,
+  #rightCol .a-box-group,
+  #rightCol .a-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  #buy-now-button,
+  #add-to-cart-button,
+  .a-button-stack #submit\.buy-now,
+  .a-button-stack #submit\.add-to-cart {
+    width: 100% !important;
+  }
+
+  /* Buttons generally comfortable to tap */
+  #rightCol .a-button-stack .a-button { width: 100% !important; }
+
+  /* ---- Variation / colour swatches -------------------------------------- */
+  #variation_color_name ul,
+  #inline-twister-expander-content-color_name ul,
+  .swatches { flex-wrap: wrap !important; }
+
+  /* ---- A+ "From the manufacturer" & detail imagery ---------------------- */
+  #aplus img,
+  #aplusBrandStory_feature_div img,
+  .aplus-v2 img,
+  .celwidget img.a-dynamic-image { max-width: 100% !important; height: auto !important; }
+
+  .aplus-v2 .aplus-module,
+  #aplus .apm-fixed-width,
+  #aplus .aplus-module-wrapper { width: 100% !important; }
+
+  /* ---- Comparison / tables scroll instead of overflow ------------------- */
+  #HLCXComparisonWidget_feature_div,
+  .comparison_table_image_container,
+  #productDetails_feature_div,
+  #prodDetails,
+  .a-section > table {
+    max-width: 100% !important;
+  }
+
+  /* Product-details: the two spec tables are floated side-by-side in
+     half-columns on desktop, which squeezes each value cell to a few px
+     (one character per line). Stack them full width instead. */
+  #prodDetails .a-column.a-span6,
+  #productDetails_feature_div .a-column.a-span6,
+  #prodDetails .a-column,
+  #productDetails_feature_div .a-column {
+    width: 100% !important;
+    float: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Real, full-width tables with a readable label/value split. */
+  #prodDetails table.prodDetTable,
+  #productDetails_feature_div table.prodDetTable,
+  .prodDetTable,
+  #productDetails_techSpec_section_1,
+  #productDetails_detailBullets_sections1 {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    overflow-x: visible !important;
+  }
+  .prodDetTable th,
+  #productDetails_detailBullets_sections1 th {
+    width: 42% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  .prodDetTable td,
+  #productDetails_detailBullets_sections1 td {
+    width: 58% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* ---- Reviews: stack the ratings rail above the reviews list ----------
+     Desktop pins the review list into a ~62px right column beside a 300px
+     ratings/aspects rail. Collapse ONLY this top-level two-pane grid (the
+     nested histogram rows reuse the same grid classes and must stay a row). */
+  #reviewsMedley > .a-fixed-left-grid > .a-fixed-left-grid-inner,
+  #reviewsMedley > .a-fixed-left-grid-inner {
+    padding-left: 0 !important;
+  }
+  #reviewsMedley > .a-fixed-left-grid > .a-fixed-left-grid-inner > .a-col-left,
+  #reviewsMedley > .a-fixed-left-grid > .a-fixed-left-grid-inner > .a-col-right,
+  #reviewsMedley > .a-fixed-left-grid-inner > .a-col-left,
+  #reviewsMedley > .a-fixed-left-grid-inner > .a-col-right {
+    float: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+  }
+  /* The reviews list and its inner grid were sized to the 62px column. */
+  #reviewsMedley .cm_cr_grid_center_container,
+  #reviewsMedley .cm_cr_grid_center_right,
+  #reviewsMedley #cm-cr-dp-review-list,
+  #reviewsMedley .reviews-content,
+  #reviewsMedley .a-col-left .cr-widget-TitleRatingsHistogram {
+    width: 100% !important;
+  }
+  /* Keep review media thumbnails from running off-screen */
+  #reviewsMedley .a-carousel-viewport { max-width: 100% !important; }
+
+  /* ---- Footer + "Back to top" ------------------------------------------
+     The global footer is hard-coded to width/min-width: 1000px, so on a
+     phone it fills only the left half and spills off-screen. Reset the
+     fixed sizing, then reflow the columns into a phone-friendly grid. */
+  #navFooter {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+  #navFooter *,
+  #navBackToTop,
+  #navBackToTop * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #navFooter .navFooterVerticalColumn,
+  #navFooter .nav-footer-line,
+  #navFooter .navFooterLine,
+  #navFooter .navFooterMoreOnAmazon,
+  #navFooter ul {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Back-to-top: full-width bar with its label centred on screen */
+  .navFooterBackToTop,
+  .navFooterBackToTopText,
+  #navBackToTop {
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* The four link columns (display:table-cell) → a wrapping 2-up grid */
+  #navFooter .navFooterVerticalRow {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+  }
+  #navFooter .navFooterLinkCol {
+    display: block !important;
+    width: 50% !important;
+    float: none !important;
+    box-sizing: border-box !important;
+    padding: 0 12px 16px 0 !important;
+    vertical-align: top;
+  }
+
+  /* "More on Amazon" brand blurbs wrap instead of a fixed 1000px flex row */
+  #navFooter .navFooterMoreOnAmazon ul {
+    flex-wrap: wrap !important;
+  }
+  #navFooter .navFooterDescSpacer { display: none !important; }
+  #navFooter .navFooterDescItem {
+    width: 50% !important;
+    box-sizing: border-box !important;
+    padding-right: 12px !important;
+    margin-bottom: 14px !important;
+  }
+
+  /* Kill horizontal scrollbars from stray fixed-width widgets */
+  .celwidget { max-width: 100% !important; }
+
+  /* ---- Desktop-only on-scroll sub-nav: not for phones ------------------- */
+  #btfSubNavDesktop,
+  #btfSubNavDesktopCopy,
+  .btf-sub-nav-desktop-product-info-wrapper {
+    display: none !important;
+  }
+
+  /* ---- Carousels: let the viewport clip and swipe instead of overflow --- */
+  .a-carousel-viewport {
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .a-carousel-container,
+  .a-carousel-row-inner,
+  .a-carousel-col.a-carousel-center { max-width: 100% !important; }
+  /* Side paddle controls are useless on touch and overlap content */
+  .a-carousel-goto-prevpage,
+  .a-carousel-goto-nextpage { display: none !important; }
+
+  /* ---- Stray fixed-position popovers (buying-options side sheet, etc.) --
+     render off-canvas on a captured page; keep them out of the layout. */
+  #all-offers-display[style*="fixed"],
+  #all-offers-display {
+    position: static !important;
+  }
+  .a-popover-wrapper .a-popover,
+  .a-declarative > .a-popover { max-width: 100vw !important; }
+}
+
+/* Extra-narrow phones */
+@media (max-width: 420px) {
+  #productTitle { font-size: 16px !important; line-height: 1.1 !important; }
+  /* Brand blurbs go single-column on the narrowest phones; the four
+     link columns stay 2-up (their labels are short). */
+  #navFooter .navFooterDescItem { width: 100% !important; }
+}
